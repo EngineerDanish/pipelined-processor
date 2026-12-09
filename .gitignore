@@ -1,0 +1,30 @@
+# Everything Vivado generates lives here: project, runs, simulation, logs, journals, .Xil
+build/
+
+# Vivado leftovers, in case it is ever launched from the repo root by mistake
+*.jou
+*.log
+*.str
+*.backup.*
+hs_err_pid*.log
+.Xil/
+webtalk*
+usage_statistics_webtalk.*
+*.cache/
+*.runs/
+*.sim/
+*.hw/
+*.ip_user_files/
+*.xpr
+xsim.dir/
+*.wdb
+*.pb
+
+# Python (assembler)
+__pycache__/
+*.pyc
+
+# Editors and OS
+.vscode/
+*.swp
+.DS_Store
