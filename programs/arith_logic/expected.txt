@@ -1,0 +1,20 @@
+# expected.txt for arith_logic
+# R n value   : register n must hold value (hex). Registers not listed must be 0.
+# M n value   : data memory word n must hold value (hex). Words not listed must be unchanged.
+# PC value    : address of the HALT instruction (hex)
+# INSTR count : instructions completed (decimal)
+R 1  00000064
+R 2  FFFFFFF9
+R 3  000000C1
+R 4  FFFFFF95
+R 5  00000000
+R 6  00000060
+R 7  FFFFFFFD
+R 8  FFFFFF9D
+R 9  00000006
+R 10 7FFFFFFF
+R 11 00000001
+R 12 80000000
+R 13 000000BA
+PC 00000040
+INSTR 17

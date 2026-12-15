@@ -1,0 +1,23 @@
+0000  60010000  LOAD  R1, arr(R0)        ; R1  = M[0] = 10
+0004  60020004  LOAD  R2, arr+4(R0)      ; R2  = M[1] = 20
+0008  68030008  MOV   R3, R0, arr+8      ; R3  = 8 (byte address of M[2], used as a base)
+000C  60640000  LOAD  R4, 0(R3)          ; R4  = M[2] = 30
+0010  60650004  LOAD  R5, 4(R3)          ; R5  = M[3] = 40   (base + positive offset)
+0014  6066FFF8  LOAD  R6, -8(R3)         ; R6  = M[0] = 10   (base + negative offset)
+0018  60070010  LOAD  R7, neg(R0)        ; R7  = M[4] = -5
+001C  04224000  ADD   R8, R1, R2         ; R8  = 30
+0020  64080028  STORE R8, 40(R0)         ; M[10] = 30
+0024  60090028  LOAD  R9, 40(R0)         ; R9  = 30          (read back what was stored)
+0028  680A0190  MOV   R10, R0, 400       ; R10 = 400 (byte address of M[100])
+002C  65470000  STORE R7, 0(R10)         ; M[100] = -5
+0030  65420004  STORE R2, 4(R10)         ; M[101] = 20
+0034  614B0004  LOAD  R11, 4(R10)        ; R11 = 20
+0038  64000000  STORE R0, 0(R0)          ; M[0] = 0          (store the zero register, overwrite)
+003C  600C0000  LOAD  R12, 0(R0)         ; R12 = 0
+0040  680D03FC  MOV   R13, R0, 0x3FC     ; R13 = 0x3FC (byte address of M[255], the last word)
+0044  65A10000  STORE R1, 0(R13)         ; M[255] = 10
+0048  61AE0000  LOAD  R14, 0(R13)        ; R14 = 10
+004C  640503FE  STORE R5, 0x3FE(R0)      ; misaligned 0x3FE: low 2 bits ignored, M[255] = 40
+0050  600F0404  LOAD  R15, 0x404(R0)     ; 0x404 wraps past 1 KB to M[1]: R15 = 20
+0054  601003FC  LOAD  R16, 0x3FC(R0)     ; R16 = M[255] = 40
+0058  FC000000  HALT

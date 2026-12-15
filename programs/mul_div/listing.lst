@@ -1,0 +1,31 @@
+0000  68010006  MOV   R1, R0, 6          ; R1  = 6
+0004  68020007  MOV   R2, R0, 7          ; R2  = 7
+0008  0C221800  MUL   R3, R1, R2         ; R3  = 6 * 7 = 42
+000C  6804FFFD  MOV   R4, R0, -3         ; R4  = -3
+0010  0C822800  MUL   R5, R4, R2         ; R5  = -3 * 7 = -21
+0014  0C843000  MUL   R6, R4, R4         ; R6  = -3 * -3 = 9
+0018  68070001  LI    R7, 0x10000        ; R7  = 65536 (2 instructions)
+001C  40E70010      (continued)
+0020  0CE74000  MUL   R8, R7, R7         ; R8  = 2^32, only low 32 bits kept = 0
+0024  68091234  LI    R9, 0x12345678     ; R9  = 0x12345678 (3 instructions)
+0028  41290010      (continued)
+002C  69295678      (continued)
+0030  680A0010  MOV   R10, R0, 16        ; R10 = 16
+0034  0D2A5800  MUL   R11, R9, R10       ; R11 = 0x123456780, low 32 bits = 0x23456780
+0038  680C0064  MOV   R12, R0, 100       ; R12 = 100
+003C  11826800  DIV   R13, R12, R2       ; R13 = 100 / 7 = 14
+0040  680EFF9C  MOV   R14, R0, -100      ; R14 = -100
+0044  11C27800  DIV   R15, R14, R2       ; R15 = -100 / 7 = -14 (rounded toward zero)
+0048  11848000  DIV   R16, R12, R4       ; R16 = 100 / -3 = -33
+004C  11C48800  DIV   R17, R14, R4       ; R17 = -100 / -3 = 33
+0050  104C9000  DIV   R18, R2, R12       ; R18 = 7 / 100 = 0
+0054  11809800  DIV   R19, R12, R0       ; R19 = 100 / 0  = 0xFFFFFFFF (ISA rule)
+0058  11C0A000  DIV   R20, R14, R0       ; R20 = -100 / 0 = 0xFFFFFFFF (ISA rule)
+005C  68158000  LI    R21, 0x80000000    ; R21 = INT_MIN (2 instructions)
+0060  42B50010      (continued)
+0064  6816FFFF  MOV   R22, R0, -1        ; R22 = -1
+0068  12B6B800  DIV   R23, R21, R22      ; R23 = INT_MIN / -1 = 0x80000000 (ISA rule)
+006C  0EB6C000  MUL   R24, R21, R22      ; R24 = INT_MIN * -1 = 0x80000000 (wraps)
+0070  118CC800  DIV   R25, R12, R12      ; R25 = 100 / 100 = 1
+0074  0DA2D000  MUL   R26, R13, R2       ; R26 = 14 * 7 = 98 (remainder 2 was discarded)
+0078  FC000000  HALT

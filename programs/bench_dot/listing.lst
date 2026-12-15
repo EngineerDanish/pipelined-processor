@@ -1,0 +1,14 @@
+0000  68010000  MOV   R1, R0, va         ; R1 = pointer into a
+0004  68020040  MOV   R2, R0, vb         ; R2 = pointer into b
+0008  68030010  MOV   R3, R0, 16         ; R3 = elements left
+000C  68040000  MOV   R4, R0, 0          ; R4 = running sum
+0010  60250000  loop:   LOAD  R5, 0(R1)          ; R5 = a[i]
+0014  60460000  LOAD  R6, 0(R2)          ; R6 = b[i]
+0018  0CA63800  MUL   R7, R5, R6         ; R7 = a[i] * b[i]
+001C  04872000  ADD   R4, R4, R7         ; sum += product
+0020  68210004  MOV   R1, R1, 4
+0024  68420004  MOV   R2, R2, 4
+0028  6863FFFF  MOV   R3, R3, -1
+002C  8860FFF9  BNE   R3, R0, loop
+0030  64040080  STORE R4, res(R0)        ; M[32] = 816
+0034  FC000000  HALT

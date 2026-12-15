@@ -1,0 +1,20 @@
+# expected.txt for branches
+# R n value   : register n must hold value (hex). Registers not listed must be 0.
+# M n value   : data memory word n must hold value (hex). Words not listed must be unchanged.
+# PC value    : address of the HALT instruction (hex)
+# INSTR count : instructions completed (decimal)
+# R20 to R25 are deliberately not listed: they must stay 0 (skipped instructions).
+R 1  00000005
+R 2  00000005
+R 3  FFFFFFFB
+R 4  00000001
+R 5  00000001
+R 6  00000001
+R 7  00000001
+R 8  00000000
+R 9  0000000A
+R 10 00000000
+R 11 00000001
+R 12 00000001
+PC 00000078
+INSTR 34

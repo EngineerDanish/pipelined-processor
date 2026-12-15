@@ -1,0 +1,31 @@
+0000  68010005  MOV   R1, R0, 5          ; R1 = 5
+0004  68020005  MOV   R2, R0, 5          ; R2 = 5
+0008  6803FFFB  MOV   R3, R0, -5         ; R3 = -5
+000C  84220002  BEQ   R1, R2, t1
+0010  68140001  MOV   R20, R0, 1         ; must be skipped
+0014  68040001  t1:     MOV   R4, R0, 1          ; R4 = 1
+0018  84230017  BEQ   R1, R3, bad
+001C  68050001  MOV   R5, R0, 1          ; R5 = 1 (falls through)
+0020  88230002  BNE   R1, R3, t3
+0024  68150001  MOV   R21, R0, 1         ; must be skipped
+0028  68060001  t3:     MOV   R6, R0, 1          ; R6 = 1
+002C  88220012  BNE   R1, R2, bad
+0030  68070001  MOV   R7, R0, 1          ; R7 = 1 (falls through)
+0034  84600010  BEQ   R3, R0, bad        ; -5 != 0, not taken
+0038  08634000  SUB   R8, R3, R3         ; R8 = 0
+003C  85000002  BEQ   R8, R0, t5         ; 0 == 0, taken
+0040  68160001  MOV   R22, R0, 1         ; must be skipped
+0044  680A0004  t5:     MOV   R10, R0, 4
+0048  68090000  MOV   R9, R0, 0
+004C  052A4800  loop:   ADD   R9, R9, R10
+0050  694AFFFF  MOV   R10, R10, -1
+0054  8940FFFE  BNE   R10, R0, loop      ; branches back 3 times, falls through once
+0058  8000001A  JUMP  fwd                ; forward jump
+005C  68170001  MOV   R23, R0, 1         ; must be skipped
+0060  680C0001  back:   MOV   R12, R0, 1         ; R12 = 1 (reached by the backward jump)
+0064  8000001E  JUMP  done
+0068  680B0001  fwd:    MOV   R11, R0, 1         ; R11 = 1
+006C  80000018  JUMP  back               ; backward jump
+0070  68180001  MOV   R24, R0, 1         ; must be skipped
+0074  68190001  bad:    MOV   R25, R0, 1         ; never reached
+0078  FC000000  done:   HALT

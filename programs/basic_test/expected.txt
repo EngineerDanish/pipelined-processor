@@ -1,0 +1,34 @@
+# expected.txt for basic_test
+# R n value   : register n must hold value (hex). Registers not listed must be 0.
+# M n value   : data memory word n must hold value (hex). Words not listed must be unchanged.
+# PC value    : address of the HALT instruction (hex)
+# INSTR count : instructions completed (decimal)
+R 1  00000064
+R 2  00000007
+R 3  0000006B
+R 4  0000005D
+R 5  000002BC
+R 6  0000000E
+R 7  00000004
+R 8  00000067
+R 9  00000063
+R 10 FFFFFF9B
+R 11 00000070
+R 12 FFFFFFC0
+R 13 0000000F
+R 14 FFFFFFFC
+R 15 12348765
+R 16 FFFFFFFD
+R 17 FFFFFFEB
+R 18 FFFFFFEB
+R 19 00000037
+R 20 00000000
+R 22 00000001
+R 25 00000005
+M 0  00000064
+M 1  00000007
+M 2  FFFFFFFD
+M 3  FFFFFFEB
+M 4  00000037
+PC 00000094
+INSTR 62

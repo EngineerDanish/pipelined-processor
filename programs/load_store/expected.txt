@@ -1,0 +1,32 @@
+# expected.txt for load_store
+# R n value   : register n must hold value (hex). Registers not listed must be 0.
+# M n value   : data memory word n must hold value (hex). Words not listed must be unchanged.
+# PC value    : address of the HALT instruction (hex)
+# INSTR count : instructions completed (decimal)
+R 1  0000000A
+R 2  00000014
+R 3  00000008
+R 4  0000001E
+R 5  00000028
+R 6  0000000A
+R 7  FFFFFFFB
+R 8  0000001E
+R 9  0000001E
+R 10 00000190
+R 11 00000014
+R 12 00000000
+R 13 000003FC
+R 14 0000000A
+R 15 00000014
+R 16 00000028
+M 0   00000000
+M 1   00000014
+M 2   0000001E
+M 3   00000028
+M 4   FFFFFFFB
+M 10  0000001E
+M 100 FFFFFFFB
+M 101 00000014
+M 255 00000028
+PC 00000058
+INSTR 23

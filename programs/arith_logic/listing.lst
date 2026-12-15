@@ -1,0 +1,17 @@
+0000  68010064  MOV   R1, R0, 100        ; R1  = 100        (0x00000064)
+0004  6802FFF9  MOV   R2, R0, -7         ; R2  = -7         (0xFFFFFFF9)
+0008  04221800  ADD   R3, R1, R2         ; R3  = 100 + -7   = 93
+000C  08412000  SUB   R4, R2, R1         ; R4  = -7 - 100   = -107
+0010  08212800  SUB   R5, R1, R1         ; R5  = 0
+0014  20223000  AND   R6, R1, R2         ; R6  = 0x64 & 0xFFFFFFF9 = 0x60 (96)
+0018  24223800  OR    R7, R1, R2         ; R7  = 0x64 | 0xFFFFFFF9 = 0xFFFFFFFD (-3)
+001C  28224000  XOR   R8, R1, R2         ; R8  = 0x64 ^ 0xFFFFFFF9 = 0xFFFFFF9D (-99)
+0020  2C404800  NOT   R9, R2             ; R9  = ~0xFFFFFFF9 = 6
+0024  680A8000  LI    R10, 0x7FFFFFFF    ; R10 = largest positive number (3 instructions)
+0028  414A0010      (continued)
+002C  694AFFFF      (continued)
+0030  680B0001  MOV   R11, R0, 1         ; R11 = 1
+0034  054B6000  ADD   R12, R10, R11      ; R12 = 0x7FFFFFFF + 1 = 0x80000000 (wraps)
+0038  04636800  ADD   R13, R3, R3        ; R13 = 93 + 93 = 186 (same register on both ports)
+003C  04611800  ADD   R3, R3, R1         ; R3  = 93 + 100 = 193 (source and destination are the same)
+0040  FC000000  HALT

@@ -1,0 +1,22 @@
+# expected.txt for bench_digits
+# R n value   : register n must hold value (hex). Registers not listed must be 0.
+# M n value   : data memory word n must hold value (hex). Words not listed must be unchanged.
+# PC value    : address of the HALT instruction (hex)
+# INSTR count : instructions completed (decimal)
+R 2  0000000A
+R 3  00000028
+R 5  00000001
+R 6  0000000A
+M 0   00000000
+M 1   00000009
+M 2   00000008
+M 3   00000007
+M 4   00000006
+M 5   00000005
+M 6   00000004
+M 7   00000003
+M 8   00000002
+M 9   00000001
+M 10  0000000A
+PC 0000003C
+INSTR 88

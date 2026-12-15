@@ -1,0 +1,23 @@
+# expected.txt for shifts
+# R n value   : register n must hold value (hex). Registers not listed must be 0.
+# M n value   : data memory word n must hold value (hex). Words not listed must be unchanged.
+# PC value    : address of the HALT instruction (hex)
+# INSTR count : instructions completed (decimal)
+R 1  80000001
+R 2  00000002
+R 3  80000001
+R 4  80000000
+R 5  40000000
+R 6  00000001
+R 7  C0000000
+R 8  FFFFFFFF
+R 9  00004000
+R 10 00000400
+R 11 00000400
+R 12 FFFFFFFF
+R 13 0000000F
+R 14 FFFFFFFF
+R 15 00000000
+R 16 80000000
+PC 00000048
+INSTR 19

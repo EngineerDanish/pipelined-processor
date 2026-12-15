@@ -1,0 +1,14 @@
+# expected.txt for r0_nop_halt
+# R n value   : register n must hold value (hex). Registers not listed must be 0.
+# M n value   : data memory word n must hold value (hex). Words not listed must be unchanged.
+# PC value    : address of the HALT instruction (hex)
+# INSTR count : instructions completed (decimal)
+# R4 and R9 are deliberately not listed: they must stay 0.
+# M[2] is deliberately not listed: it must stay 0 (STORE after HALT must not run).
+R 1  0000000B
+R 2  0000000B
+R 3  00000016
+M 0  00000055
+M 1  0000000B
+PC 00000028
+INSTR 11

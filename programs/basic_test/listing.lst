@@ -1,0 +1,38 @@
+0000  68010064  MOV   R1, R0, 100            ; R1  = 100
+0004  68020007  MOV   R2, R0, 7              ; R2  = 7
+0008  04221800  ADD   R3, R1, R2             ; R3  = 107
+000C  08222000  SUB   R4, R1, R2             ; R4  = 93
+0010  0C222800  MUL   R5, R1, R2             ; R5  = 700
+0014  10223000  DIV   R6, R1, R2             ; R6  = 14
+0018  20223800  AND   R7, R1, R2             ; R7  = 4
+001C  24224000  OR    R8, R1, R2             ; R8  = 103
+0020  28224800  XOR   R9, R1, R2             ; R9  = 99
+0024  2C205000  NOT   R10, R1                ; R10 = -101
+0028  404B0004  SLL   R11, R2, 4             ; R11 = 112
+002C  680CFFC0  MOV   R12, R0, -64           ; R12 = -64 (0xFFFFFFC0)
+0030  458D001C  SRL   R13, R12, 28           ; R13 = 15
+0034  498E0004  SRA   R14, R12, 4            ; R14 = -4
+0038  680F1235  LI    R15, 0x12348765        ; R15 = 0x12348765 (3 instructions)
+003C  41EF0010      (continued)
+0040  69EF8765      (continued)
+0044  60100008  LOAD  R16, vals+8(R0)        ; R16 = -3
+0048  0E028800  MUL   R17, R16, R2           ; R17 = -21
+004C  6411000C  STORE R17, 12(R0)            ; DM[3] = -21
+0050  6012000C  LOAD  R18, 12(R0)            ; R18 = -21
+0054  68130000  MOV   R19, R0, 0
+0058  6814000A  MOV   R20, R0, 10
+005C  06749800  loop:   ADD   R19, R19, R20
+0060  6A94FFFF  MOV   R20, R20, -1
+0064  8A80FFFE  BNE   R20, R0, loop          ; R20 ends at 0
+0068  84210002  BEQ   R1, R1, skip           ; taken
+006C  681503E7  MOV   R21, R0, 999           ; skipped, R21 stays 0
+0070  84220004  skip:   BEQ   R1, R2, bad            ; not taken
+0074  68160001  MOV   R22, R0, 1             ; R22 = 1
+0078  80000021  JUMP  done
+007C  681703E7  MOV   R23, R0, 999           ; skipped, R23 stays 0
+0080  681803E7  bad:    MOV   R24, R0, 999           ; never reached, R24 stays 0
+0084  64130010  done:   STORE R19, 16(R0)            ; DM[4] = 55
+0088  04220000  ADD   R0, R1, R2             ; write to R0 is ignored
+008C  68190005  MOV   R25, R0, 5             ; R25 = 5 only if R0 is still 0
+0090  00000000  NOP
+0094  FC000000  HALT
