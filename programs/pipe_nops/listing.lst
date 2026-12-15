@@ -1,0 +1,23 @@
+0000  6801000C  MOV   R1, R0, 12           ; R1 = 12
+0004  68020005  MOV   R2, R0, 5            ; R2 = 5
+0008  60030000  LOAD  R3, 0(R0)            ; R3 = M[0] = 7
+000C  00000000  NOP                        ; R2 is now 3 instructions back
+0010  04222000  ADD   R4, R1, R2           ; R4 = 17
+0014  08222800  SUB   R5, R1, R2           ; R5 = 7
+0018  0C233000  MUL   R6, R1, R3           ; R6 = 84   (R3 from LOAD, 4 back)
+001C  20223800  AND   R7, R1, R2           ; R7 = 4
+0020  24224000  OR    R8, R1, R2           ; R8 = 13
+0024  28224800  XOR   R9, R1, R2           ; R9 = 9
+0028  408A0002  SLL   R10, R4, 2           ; R10 = 68  (R4 is 6 back)
+002C  00000000  NOP
+0030  00000000  NOP
+0034  64060004  STORE R6, 4(R0)            ; M[1] = 84
+0038  00000000  NOP
+003C  00000000  NOP
+0040  600B0004  LOAD  R11, 4(R0)           ; R11 = 84  (read back the store)
+0044  00000000  NOP
+0048  00000000  NOP
+004C  056A6000  ADD   R12, R11, R10        ; R12 = 84 + 68 = 152
+0050  FC000000  HALT
+0054  68140001  MOV   R20, R0, 1           ; after HALT, must never run (R20 stays 0)
+0058  64010008  STORE R1, 8(R0)            ; after HALT, must never run (M[2] stays 0)

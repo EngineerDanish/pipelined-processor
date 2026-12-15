@@ -1,0 +1,22 @@
+# expected.txt for pipe_nops
+# R n value   : register n must hold value (hex). Registers not listed must be 0.
+# M n value   : data memory word n must hold value (hex). Words not listed must be unchanged.
+# PC value    : address of the HALT instruction (hex)
+# INSTR count : instructions completed (decimal)
+R 1  0000000C
+R 2  00000005
+R 3  00000007
+R 4  00000011
+R 5  00000007
+R 6  00000054
+R 7  00000004
+R 8  0000000D
+R 9  00000009
+R 10 00000044
+R 11 00000054
+R 12 00000098
+M 0  00000007
+M 1  00000054
+M 2  00000000
+PC 00000050
+INSTR 21
