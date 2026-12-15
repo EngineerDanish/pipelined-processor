@@ -21,7 +21,7 @@ module tb_cpu_program;
 
     // ---- change these two lines to select the program --------------------------
     string PROG_ROOT = "/home/danish/Projects/Main_Projects/Processor_Design/pipelined-processor/programs/";
-    //string TEST      = "arith_logic";
+   string TEST      = "arith_logic";
     //string TEST      = "shifts";
     //string TEST      = "load_store";
     //string TEST      = "branches";
@@ -32,7 +32,7 @@ module tb_cpu_program;
     //string TEST      = "bench_sort";
     //string TEST      = "bench_dot";
     //string TEST      = "bench_digits";
-    string TEST      = "pipe_nops";
+    //string TEST      = "pipe_nops";
 
     // ------------------------------------------------------------------------------
 
