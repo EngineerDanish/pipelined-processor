@@ -1,10 +1,10 @@
 // cpu_pipelined.sv
 // Top level of the 5-stage pipelined 32-bit processor: IF, ID, EX, MEM, WB.
 //
-// Version P5 (bare pipeline): the five stages and the four pipeline registers.
+// Version P7: the five stages, the four pipeline registers and forwarding.
 // Not handled yet, so programs must avoid them:
-//   - data hazards: a register may only be read 3 or more instructions after
-//     it is written (the write-through register file covers that distance),
+//   - load-use: an instruction must not read a LOAD's destination in the very
+//     next instruction (P8 adds the one-cycle stall),
 //   - DIV (the iterative divider is connected in P8),
 //   - BEQ, BNE and JUMP (branch redirect and flush come in P9).
 // HALT: when HALT reaches EX, fetch is redirected back to the HALT address and
@@ -158,11 +158,34 @@ module cpu_pipelined
     end
 
     // ================================================================ EX
+    // EX/MEM outputs are declared here because forwarding reads them
+    logic        ex_mem_valid, ex_mem_reg_write, ex_mem_mem_write, ex_mem_mem_to_reg, ex_mem_halt;
+    logic [4:0]  ex_mem_waddr;
+    logic [31:0] ex_mem_result, ex_mem_store_data;
+
     logic [31:0] ex_a, ex_rt_val, ex_b, ex_alu_y, ex_result;
 
-    // Operands (P7 replaces these two lines with the forwarding muxes)
-    assign ex_a      = id_ex_rdata1;
-    assign ex_rt_val = id_ex_rdata2;
+    // Forwarding (P7). A source register written by an older instruction that has
+    // not reached the register file yet is taken from the pipeline instead:
+    //   EX/MEM (1 instruction ahead) has priority, because it is the newest value,
+    //   then MEM/WB (2 ahead). 3 ahead is covered by the register file write-through.
+    // R0 is never forwarded. A LOAD in EX/MEM is never forwarded from here: its data
+    // only exists in MEM, and P8 stalls the reader for one cycle so it uses MEM/WB.
+    logic fwd_a_mem, fwd_a_wb, fwd_b_mem, fwd_b_wb;
+
+    assign fwd_a_mem = ex_mem_valid && ex_mem_reg_write && (ex_mem_waddr != 5'd0) &&
+                       (ex_mem_waddr == id_ex_rs1);
+    assign fwd_a_wb  = mem_wb_valid && mem_wb_reg_write && (mem_wb_waddr != 5'd0) &&
+                       (mem_wb_waddr == id_ex_rs1);
+    assign fwd_b_mem = ex_mem_valid && ex_mem_reg_write && (ex_mem_waddr != 5'd0) &&
+                       (ex_mem_waddr == id_ex_rt);
+    assign fwd_b_wb  = mem_wb_valid && mem_wb_reg_write && (mem_wb_waddr != 5'd0) &&
+                       (mem_wb_waddr == id_ex_rt);
+
+    assign ex_a      = fwd_a_mem ? ex_mem_result :
+                       fwd_a_wb  ? mem_wb_wdata  : id_ex_rdata1;
+    assign ex_rt_val = fwd_b_mem ? ex_mem_result :
+                       fwd_b_wb  ? mem_wb_wdata  : id_ex_rdata2;
 
     assign ex_b = id_ex_alu_src_imm ? id_ex_imm : ex_rt_val;
 
@@ -191,10 +214,6 @@ module cpu_pipelined
     end
 
     // ================================================================ EX/MEM register
-    logic        ex_mem_valid, ex_mem_reg_write, ex_mem_mem_write, ex_mem_mem_to_reg, ex_mem_halt;
-    logic [4:0]  ex_mem_waddr;
-    logic [31:0] ex_mem_result, ex_mem_store_data;
-
     always_ff @(posedge clk) begin
         if (rst) begin
             ex_mem_valid      <= 1'b0;
