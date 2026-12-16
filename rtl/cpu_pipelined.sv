@@ -1,11 +1,9 @@
 // cpu_pipelined.sv
 // Top level of the 5-stage pipelined 32-bit processor: IF, ID, EX, MEM, WB.
 //
-// Version P7: the five stages, the four pipeline registers and forwarding.
+// Version P8: the five stages, the four pipeline registers, forwarding, the
+// load-use stall and the iterative divider with its stall.
 // Not handled yet, so programs must avoid them:
-//   - load-use: an instruction must not read a LOAD's destination in the very
-//     next instruction (P8 adds the one-cycle stall),
-//   - DIV (the iterative divider is connected in P8),
 //   - BEQ, BNE and JUMP (branch redirect and flush come in P9).
 // HALT: when HALT reaches EX, fetch is redirected back to the HALT address and
 // stopped, and the instructions behind HALT are squashed. The processor reports
@@ -37,6 +35,8 @@ module cpu_pipelined
     logic        redirect;              // change the PC to redirect_pc
     logic [31:0] redirect_pc;
     logic        halting;               // HALT has passed EX: fetch stays stopped
+    logic        load_use;              // LOAD in EX, its result needed in ID
+    logic        div_stall;             // DIV in EX, divider not finished
 
     // ================================================================ IF
     logic [31:0] pc, if_id_instr, if_id_pc;
@@ -86,6 +86,11 @@ module cpu_pipelined
 
     assign id_waddr = c_dest_is_rd ? id_rd : id_rt;
 
+    // rt is a source for R-format, STORE and branches; for the other formats it
+    // is the destination, so it must not trigger a load-use stall.
+    logic id_uses_rt;
+    assign id_uses_rt = c_dest_is_rd | c_mem_write | c_branch_eq | c_branch_ne;
+
     // Write port signals come from the MEM/WB register (WB stage)
     logic        mem_wb_valid, mem_wb_reg_write, mem_wb_halt;
     logic [4:0]  mem_wb_waddr;
@@ -113,6 +118,13 @@ module cpu_pipelined
     logic [4:0]  id_ex_rs1, id_ex_rt, id_ex_waddr;
     logic [31:0] id_ex_pc, id_ex_rdata1, id_ex_rdata2, id_ex_imm, id_ex_jump_target;
 
+    // Load-use hazard (P8): the LOAD now in EX has its data only at the end of MEM,
+    // one cycle too late for forwarding to the instruction now in ID. Stall that
+    // instruction for one cycle; then the data is forwarded from MEM/WB.
+    assign load_use = id_ex_valid && id_ex_mem_to_reg && (id_ex_waddr != 5'd0) &&
+                      if_id_valid &&
+                      ((id_ex_waddr == id_rs1) || (id_uses_rt && (id_ex_waddr == id_rt)));
+
     always_ff @(posedge clk) begin
         if (rst || flush_id_ex) begin
             // bubble: invalid, and every control signal that changes state is 0
@@ -134,7 +146,7 @@ module cpu_pipelined
             id_ex_rdata2      <= 32'd0;
             id_ex_imm         <= 32'd0;
             id_ex_jump_target <= 32'd0;
-        end else begin
+        end else if (!div_stall) begin
             // controls are gated with valid so a bubble in IF/ID stays a bubble
             id_ex_valid       <= if_id_valid;
             id_ex_reg_write   <= c_reg_write  & if_id_valid;
@@ -196,15 +208,39 @@ module cpu_pipelined
         .y  (ex_alu_y)
     );
 
-    assign ex_result = ex_alu_y;        // P8 adds the divider result here
+    // Iterative divider (P8). A DIV starts the divider when it enters EX and stays
+    // in EX until done (34 cycles); the stages behind it are held and a bubble
+    // goes into EX/MEM each cycle. The operands are latched at start, so the
+    // forwarded values only need to be right in the first cycle.
+    logic        ex_is_div, div_start, div_busy, div_done;
+    logic [31:0] div_quotient;
+
+    assign ex_is_div = id_ex_valid && (id_ex_alu_op == ALU_DIV);
+    assign div_start = ex_is_div && !div_busy && !div_done;
+    assign div_stall = ex_is_div && !div_done;
+
+    divider_iter u_div (
+        .clk      (clk),
+        .rst      (rst),
+        .start    (div_start),
+        .dividend (ex_a),
+        .divisor  (ex_b),
+        .busy     (div_busy),
+        .done     (div_done),
+        .quotient (div_quotient)
+    );
+
+    assign ex_result = ex_is_div ? div_quotient : ex_alu_y;
 
     // Redirect: HALT only for now (P9 adds taken branches and jumps)
     assign redirect    = id_ex_halt;
     assign redirect_pc = id_ex_pc;
 
-    // Stalls and flushes (P8 adds load-use and divider stalls)
-    assign stall_if    = halting;
-    assign flush_id_ex = redirect || halting;
+    // Stalls and flushes
+    //   load-use : hold PC and IF/ID, bubble into ID/EX
+    //   div_stall: hold PC, IF/ID and ID/EX, bubble into EX/MEM
+    assign stall_if    = halting || load_use || div_stall;
+    assign flush_id_ex = (redirect || halting || load_use) && !div_stall;
 
     always_ff @(posedge clk) begin
         if (rst)
@@ -215,7 +251,7 @@ module cpu_pipelined
 
     // ================================================================ EX/MEM register
     always_ff @(posedge clk) begin
-        if (rst) begin
+        if (rst || div_stall) begin
             ex_mem_valid      <= 1'b0;
             ex_mem_reg_write  <= 1'b0;
             ex_mem_mem_write  <= 1'b0;

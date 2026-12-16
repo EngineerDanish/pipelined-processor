@@ -1,0 +1,26 @@
+# expected.txt for pipe_hazards
+# R n value   : register n must hold value (hex). Registers not listed must be 0.
+# M n value   : data memory word n must hold value (hex). Words not listed must be unchanged.
+# PC value    : address of the HALT instruction (hex)
+# INSTR count : instructions completed (decimal)
+R 1  00000064
+R 2  000000C8
+R 3  00000007
+R 4  FFFFFFF9
+R 5  FFFFFFFD
+R 6  00000007
+R 7  00000009
+R 8  00000010
+R 9  0000000E
+R 10 0000000E
+R 11 FFFFFFE4
+R 12 00000009
+R 13 00000064
+R 14 0000000B
+M 0  00000064
+M 1  00000007
+M 2  FFFFFFFD
+M 3  FFFFFFFD
+M 4  0000000B
+PC 00000040
+INSTR 17

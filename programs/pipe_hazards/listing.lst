@@ -1,0 +1,17 @@
+0000  60010000  LOAD  R1, 0(R0)            ; R1 = 100
+0004  04211000  ADD   R2, R1, R1           ; load-use on rs1: R2 = 200
+0008  60030004  LOAD  R3, 4(R0)            ; R3 = 7
+000C  08032000  SUB   R4, R0, R3           ; load-use on rt:  R4 = -7
+0010  60050008  LOAD  R5, 8(R0)            ; R5 = -3
+0014  6405000C  STORE R5, 12(R0)           ; load-use on store data: M[3] = -3
+0018  60060004  LOAD  R6, 4(R0)            ; R6 = 7
+001C  68070009  MOV   R7, R0, 9            ; independent: no stall, R7 = 9
+0020  04C74000  ADD   R8, R6, R7           ; R6 is 2 back, forwarded from MEM/WB: R8 = 16
+0024  10234800  DIV   R9, R1, R3           ; R9 = 100 / 7 = 14
+0028  05205000  ADD   R10, R9, R0          ; reads DIV result right away: R10 = 14
+002C  10445800  DIV   R11, R2, R4          ; back-to-back DIVs: R11 = 200 / -7 = -28
+0030  11656000  DIV   R12, R11, R5         ; R12 = -28 / -3 = 9
+0034  600D0000  LOAD  R13, 0(R0)           ; R13 = 100
+0038  11A77000  DIV   R14, R13, R7         ; load-use into DIV: R14 = 100 / 9 = 11
+003C  640E0010  STORE R14, 16(R0)          ; M[4] = 11
+0040  FC000000  HALT
