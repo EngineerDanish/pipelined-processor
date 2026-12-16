@@ -1,10 +1,12 @@
 // cpu_pipelined.sv
 // Top level of the 5-stage pipelined 32-bit processor: IF, ID, EX, MEM, WB.
 //
-// Version P8: the five stages, the four pipeline registers, forwarding, the
-// load-use stall and the iterative divider with its stall.
-// Not handled yet, so programs must avoid them:
-//   - BEQ, BNE and JUMP (branch redirect and flush come in P9).
+// Hazard handling:
+//   - forwarding from EX/MEM and MEM/WB to EX (P7),
+//   - one-cycle load-use stall (P8),
+//   - iterative divider: a DIV stays in EX for 34 extra cycles (P8),
+//   - BEQ, BNE and JUMP resolve in EX, predicted not taken: when taken, the two
+//     younger instructions in IF and ID are flushed (2-cycle penalty) (P9).
 // HALT: when HALT reaches EX, fetch is redirected back to the HALT address and
 // stopped, and the instructions behind HALT are squashed. The processor reports
 // halted when HALT leaves WB, so every older instruction has completed.
@@ -232,9 +234,24 @@ module cpu_pipelined
 
     assign ex_result = ex_is_div ? div_quotient : ex_alu_y;
 
-    // Redirect: HALT only for now (P9 adds taken branches and jumps)
-    assign redirect    = id_ex_halt;
-    assign redirect_pc = id_ex_pc;
+    // Branches and jumps (P9). Resolved in EX with the forwarded operands.
+    // Fetch is predicted not taken (PC + 4); on a taken branch, a jump or HALT the
+    // PC is redirected, IF/ID is squashed (inside if_stage) and ID/EX gets a bubble.
+    // Branch target = address of the branch + offset * 4 (ISA spec).
+    logic ex_taken;
+    assign ex_taken = (id_ex_branch_eq && (ex_a == ex_rt_val)) ||
+                      (id_ex_branch_ne && (ex_a != ex_rt_val));
+
+    assign redirect = ex_taken || id_ex_jump || id_ex_halt;
+
+    always_comb begin
+        if (id_ex_halt)
+            redirect_pc = id_ex_pc;                            // stay on HALT
+        else if (id_ex_jump)
+            redirect_pc = id_ex_jump_target;
+        else
+            redirect_pc = id_ex_pc + {id_ex_imm[29:0], 2'b00};  // taken branch
+    end
 
     // Stalls and flushes
     //   load-use : hold PC and IF/ID, bubble into ID/EX

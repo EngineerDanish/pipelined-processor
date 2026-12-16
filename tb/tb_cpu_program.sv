@@ -24,7 +24,7 @@ module tb_cpu_program;
    //string TEST      = "arith_logic";
     //string TEST      = "shifts";
     //string TEST      = "load_store";
-    //string TEST      = "branches";
+    string TEST      = "branches";
     //string TEST      = "mul_div";
     //string TEST      = "r0_nop_halt";
     //string TEST      = "basic_test";
@@ -33,7 +33,7 @@ module tb_cpu_program;
     //string TEST      = "bench_dot";
     //string TEST      = "bench_digits";
     //string TEST      = "pipe_nops";
-    string TEST = "pipe_hazards";
+    //string TEST = "pipe_hazards";
 
     // ------------------------------------------------------------------------------
 
