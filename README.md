@@ -4,6 +4,10 @@ A five-stage (IF, ID, EX, MEM, WB) pipelined 32-bit processor in SystemVerilog, 
 
 This is one of two independent processor designs built for an MS Computer Engineering semester project. Both run the same 19-instruction, 32-bit ISA and the same program binaries, so their cycle counts, CPI, clock frequency and execution time can be compared directly. The companion design is [single-cycle-processor](https://github.com/EngineerDanish/single-cycle-processor).
 
+## Report
+
+The full design and verification report is [docs/Pipelined_Processor_Report.pdf](docs/Pipelined_Processor_Report.pdf).
+
 ## Status
 
 | Step | Status |
